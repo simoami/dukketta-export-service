@@ -1,0 +1,19 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+.idea
+venv
+
+# Unit test / coverage reports
+.tox/
+.pytest_cache/
+*.egg
+*.eggs
+*.egg-info
+.coverage
+.virtualenv
+ 
+# Results
+out
