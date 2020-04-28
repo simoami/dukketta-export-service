@@ -1,0 +1,185 @@
+openapi: 3.0.0
+info:
+  title: ExportService
+  version: '1.0'
+  description: Service to generate downloadable csv and excel exports from raw reports
+servers:
+  - url: 'http://localhost:8080/api'
+    description: local
+paths:
+  /v1/reports/cashFlow/csv:
+    post:
+      summary: Get csv output for a cash flow report
+      operationId: src.views.views.post_cf_export
+      responses:
+        '200':
+          description: CSV response as tabular data
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      description: convert the report data to a downloadable csv output
+      parameters:
+        - schema:
+            type: boolean
+            default: false
+          in: query
+          name: download
+          description: sends response as a file download
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                report:
+                  type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        type: object
+                    dataLabels:
+                      type: array
+                      items:
+                        type: string
+            examples:
+              example:
+                value:
+                  report:
+                    data:
+                      - id: operating
+                        title: Operating
+                        type: category
+                        totalLabel: Total Operating
+                        total:
+                          - 434142
+                          - 1317929
+                        items: []
+                    dataLabels:
+                      - '2019'
+                      - '2020'
+        description: Raw report json
+      tags:
+        - csv
+  /v1/reports/profitLoss/csv:
+    post:
+      summary: 'Get csv output for a profit & loss report'
+      operationId: src.views.views.post_pl_export
+      responses:
+        '200':
+          description: CSV response as tabular data
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      description: convert the report data to a downloadable csv output
+      parameters:
+        - schema:
+            type: boolean
+            default: false
+          in: query
+          name: download
+          description: sends response as a file download
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                report:
+                  type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        type: object
+                    dataLabels:
+                      type: array
+                      items:
+                        type: string
+            examples:
+              example:
+                value:
+                  report:
+                    data:
+                      - id: operating
+                        title: Operating
+                        type: category
+                        totalLabel: Total Operating
+                        total:
+                          - 434142
+                          - 1317929
+                        items: []
+                    dataLabels:
+                      - '2019'
+                      - '2020'
+        description: Raw report json
+      tags:
+        - csv
+  /v1/reports/balanceSheet/csv:
+    post:
+      summary: Get csv output for a balance sheet report
+      operationId: src.views.views.post_bs_export
+      responses:
+        '200':
+          description: CSV response as tabular data
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-type:
+              schema:
+                type: string
+      description: convert the report data to a downloadable csv output
+      parameters:
+        - schema:
+            type: boolean
+            default: false
+          in: query
+          name: download
+          description: sends response as a file download
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                report:
+                  type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        type: object
+                    dataLabels:
+                      type: array
+                      items:
+                        type: string
+            examples:
+              example:
+                value:
+                  report:
+                    data:
+                      - id: operating
+                        title: Operating
+                        type: category
+                        totalLabel: Total Operating
+                        total:
+                          - 434142
+                          - 1317929
+                        items: []
+                    dataLabels:
+                      - '2019'
+                      - '2020'
+        description: Raw report json
+      tags:
+        - csv
+components:
+  schemas: {}

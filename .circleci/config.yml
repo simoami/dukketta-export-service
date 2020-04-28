@@ -1,0 +1,113 @@
+version: 2
+jobs:
+  build_test:
+    docker:
+      - image: circleci/python:3.7.2 # primary container for the build job
+    steps:
+      - checkout
+      - run: sudo chown -R circleci:circleci /usr/local/bin
+      - run: sudo chown -R circleci:circleci /usr/local/lib/python3.7/site-packages
+      # Download and cache dependencies
+      - restore_cache:
+          keys:
+            - v1-test-dependencies-{{ checksum "requirements.txt" }}
+            # fallback to using the latest cache if no exact match is found
+            - v1-test-dependencies-
+      - run:
+          name: Install dependencies
+          command: |
+            python -m venv venv
+            . venv/bin/activate
+            pip install -r requirements.txt
+      - save_cache:
+          key: v1-test-dependencies-{{ checksum "requirements.txt" }}
+          paths:
+            - .venv
+            - /usr/local/bin
+            - /usr/local/lib/python3.7/site-packages
+      # Run tests!
+#      - run:
+#          name: Run tests
+#          command: |
+#            python3 setup.py test
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+
+  deploy_to_dev:
+    docker:
+      - image: google/cloud-sdk
+    steps:
+      - checkout
+      - run:
+          name: Add Environment variables
+          command: |
+            echo 'export GOOGLE_CLUSTER_NAME="dukketta-cluster-1"' >> $BASH_ENV
+            echo 'export GOOGLE_COMPUTE_ZONE="us-east1-b"' >> $BASH_ENV
+            echo 'export GOOGLE_PROJECT_ID="wide-hexagon-233522"' >> $BASH_ENV
+            echo 'export REGISTRY_URL="us.gcr.io"' >> $BASH_ENV
+            echo 'export APP_NAME="export-service"' >> $BASH_ENV
+            echo 'export ORG_NAME="dukketta"' >> $BASH_ENV
+            echo 'export REPO_NAME="$ORG_NAME/$APP_NAME"' >> $BASH_ENV
+            echo 'export IMAGE_NAME="$REPO_NAME:$CIRCLE_BRANCH"' >> $BASH_ENV
+            echo 'export REGISTRY_IMAGE_NAME="$REGISTRY_URL/$GOOGLE_PROJECT_ID/$APP_NAME"' >> $BASH_ENV
+      - run:
+          name: Setup Google Cloud SDK
+          command: |
+            apt-get install -qq -y gettext
+            echo $GCLOUD_SERVICE_KEY > ${HOME}/gcloud-service-key.json
+            gcloud auth activate-service-account --key-file=${HOME}/gcloud-service-key.json
+            gcloud config set project $GOOGLE_PROJECT_ID
+            gcloud --quiet config set container/cluster $GOOGLE_CLUSTER_NAME
+            gcloud config set compute/zone $GOOGLE_COMPUTE_ZONE
+            gcloud --quiet container clusters get-credentials $GOOGLE_CLUSTER_NAME
+      - setup_remote_docker
+      - restore_cache:
+          keys:
+            - v1-{{ .Branch }}
+          paths:
+            - /caches/image.tar
+      - run:
+          name: Load Docker image layer cache
+          command: |
+            set +o pipefail
+            docker load -i /caches/image.tar | true
+      - run:
+          name: Build application Docker image
+          command: |
+            bin/build.sh $APP_NAME
+      - run:
+          name: Test image
+          command: |
+            docker run -d -p 8080:8080 --name built-image $IMAGE_NAME
+            sleep 10
+            docker run --network container:built-image appropriate/curl --retry 10 --retry-connrefused http://localhost:8080/healthz | grep "OK"
+      - run:
+          name: Save Docker image layer cache
+          command: |
+            mkdir -p /caches
+            docker save -o /caches/image.tar $IMAGE_NAME
+      - save_cache:
+          key: v1-{{ .Branch }}-{{ epoch }}
+          paths:
+            - /caches/image.tar
+      - run:
+          name: Push application Docker image and Deploy to cluster
+          command: bin/deploy.sh $APP_NAME
+
+workflows:
+  version: 2
+  build_test_deploy:
+    jobs:
+      - build_test
+      - deploy_to_dev:
+          requires:
+            - build_test
+          filters:
+            branches:
+              only:
+                - develop
+                - master
+

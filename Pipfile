@@ -1,0 +1,25 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+Flask = "==1.1.2"
+Flask-Script = "==2.0.6"
+py-ms = {extras = ["all"],version = "==2.4.3"}
+python-json-logger = "==0.1.11"
+typing-inspect = "==0.5.0"
+pandas = "==1.0.3"
+
+[dev-packages]
+requests-mock = "*"
+coverage = "==4.5.4"
+pytest = "*"
+pytest-cov = "*"
+pylint = "*"
+flake8 = "*"
+tox = "*"
+bandit = "*"
+
+[requires]
+python_version = "3.6"

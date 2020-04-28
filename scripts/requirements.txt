@@ -1,0 +1,4 @@
+objectpath-ng
+pandas
+requests
+XlsxWriter

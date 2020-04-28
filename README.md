@@ -1,43 +1,86 @@
-# Export-Service
-This is a stand-alone program to export report data to csv/xlsx files for use by other programs.
+# export-service
+Export microservice to handle conversion of raw report inputs into exportable formats such as CSV, PDF and Excel.
+This microservice stack is build on top of PyMS with internally uses Flask, connexion and Opentracing.
+It also features the following:
+- Externalized configuration
+- Logging
+- Health check
+- Metrics
+- Distributed tracing
 
-The goal of this project is:
-- Generate CSV or XLSX files for a given dukketta project.
-- No dependency on database access
-- Direct internal authentication.
 
-## Command Line Options
+## Installation
 
-### Program Options
---env       Specify the environment to contact: prod (default), or dev<br>
---debug     Produce separate files for debugging.
+### Install with virtualenv
+```bash
+virtualenv --python=python[3.6|3.7|3.8] env
+source env/bin/activate
+pip install -r requirements.txt
+```
 
-### Source Options
---client        Specify the dukketta client code: dukketta (default)<br>
---project_id    Specify the Project Id (uuid4) [Required]
+### Install with pipenv
+```bash
+pip install pipenv
+pipenv install
+```
 
-### Output Options
---csv   Produce a CSV output file
---xls   Produce a XLSX output file
+#### Advantages over plain pip and requirements.txt
+[Pipenv](https://pipenv.readthedocs.io/en/latest/) generates two files: a `Pipfile`and a `Pipfile.lock`.
+* `Pipfile`: Is a high level declaration of the dependencies of your project. It can contain "dev" dependencies (usually test related stuff) and "standard" dependencies which are the ones you'll need for your project to function
+* `Pipfile.lock`: Is the "list" of all the dependencies your Pipfile has installed, along with their version and their hashes. This prevents two things: Conflicts between dependencies and installing a malicious module.
 
---no_zero   Suppress zero value records from the output
+For a more in-depth explanation please refer to  the [official documentation](https://pipenv.readthedocs.io/en/latest/).
 
-### Authentication Options
---token     dukketta authentication token
-#### or
---email Email to use for authentication
+## Run the server
+```bash
+python manage.py runserver
+```
 
---password  Password to use for authentication will prompt if not supplied
 
-## Running locally
+## Check the result
 
-1. Clone the repo, cd into its top-level directory, and create a virtual environment:
-    ```bash
-    virtualenv -p python3 .virtualenv
-    ```
+Your default endpoints will be in this url:
+```bash
+http://127.0.0.1:8080/api/
+```
 
- 1. Activate the virtual environment and make sure the requirements are up to date:
-    ```bash
-    source .virtualenv/bin/activate
-    pip install -r requirements.txt
-    ```
+This URL is set in your `config.yml`:
+
+```yaml
+pyms:
+  config:
+    DEBUG: false
+    TESTING: false
+    APP_NAME: export-service
+    APPLICATION_ROOT : /api
+```
+
+You can acceded to a [swagger ui](https://swagger.io/tools/swagger-ui/) in the next url:
+```bash
+http://127.0.0.1:8080/api/doc/
+```
+
+This PATH is set in your `config.yml`:
+
+```yaml
+pyms:
+  services:
+    swagger:
+      path: openapi
+      file: api.spec.yaml
+      url: /doc
+```
+
+Service scaffolding uses py-ms:
+https://microservices-scaffold.readthedocs.io/en/latest/
+Internal docs:
+
+
+# Docker
+You can dockerize this microservice wit this steps:
+* Create and push the image
+
+    docker build -t export-service -f Dockerfile .
+* Run the image:
+
+    docker run -d -p 8080:8080 export-service

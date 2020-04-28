@@ -1,4 +1,6 @@
-objectpath-ng
-pandas
-requests
-XlsxWriter
+Flask==1.1.2
+Flask-Script==2.0.6
+py-ms[all]==2.4.3
+python-json-logger==0.1.11
+typing-inspect==0.5.0
+pandas==1.0.3
