@@ -16,6 +16,7 @@ pyms:
     
 
   config:
+    PORT: 8080
     DEBUG: false
     TESTING: false
     APP_NAME: export-service

@@ -20,4 +20,4 @@ ADD . $APP_HOME
 EXPOSE 8080
 USER python
 
-CMD ["gunicorn", "--workers", "8", "--log-level", "INFO", "--bind", "0.0.0.0:8080", "manage:app"]
+CMD ["gunicorn", "-c", "gunicorn.conf", "manage:app"]
