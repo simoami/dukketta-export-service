@@ -34,7 +34,7 @@ spec:
           protocol: TCP
         livenessProbe:
           httpGet:
-            path: /healthz
+            path: /healthcheck
             port: 8080
           initialDelaySeconds: 10
           timeoutSeconds: 10
