@@ -19,6 +19,3 @@ pylint = "*"
 flake8 = "*"
 tox = "*"
 bandit = "*"
-
-[requires]
-python_version = "3.6"

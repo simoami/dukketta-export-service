@@ -1,4 +1,4 @@
-FROM python:3.7-alpine
+FROM python:3.6-alpine
 
 RUN apk add --update curl gcc g++ git libffi-dev openssl-dev python3-dev build-base linux-headers \
     && rm -rf /var/cache/apk/*
@@ -20,4 +20,4 @@ ADD . $APP_HOME
 EXPOSE 8080
 USER python
 
-CMD ["gunicorn", "--workers", "8", "--log-level", "INFO", "--bind", "0.0.0.0:8080", "manage:app"]
+CMD ["gunicorn", "-c", "gunicorn.conf", "manage:app"]
