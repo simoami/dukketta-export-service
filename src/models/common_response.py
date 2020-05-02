@@ -1,7 +1,7 @@
 from .base import BaseModel
 from typing import List
 import datetime
-from flask import request, Response, json, g
+from flask import g
 
 
 class CommonResponse(BaseModel):
@@ -10,7 +10,7 @@ class CommonResponse(BaseModel):
     Do not edit the class manually.
     """
 
-    def __init__(self, txn_id: str=None, _datetime: str=None, errors: List[object]=None):  # noqa: E501
+    def __init__(self, txn_id: str = None, _datetime: str = None, errors: List[object] = None):  # noqa: E501
         """CommonResponse - a model defined in Swagger
 
         :param txn_id: The txn_id of this CommonResponse.  # noqa: E501

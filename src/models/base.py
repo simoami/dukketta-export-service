@@ -9,7 +9,9 @@ from collections.abc import Mapping, Iterable
 T = typing.TypeVar('T')
 
 
-class GenericMeta(type): pass
+class GenericMeta(type):
+    pass
+
 
 def json(name):
     def decorator(func):
