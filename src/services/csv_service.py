@@ -1,62 +1,108 @@
 import logging
+from datetime import datetime
 from io import StringIO
 from pyms.constants import LOGGER_NAME
 import csv
 
 logger = logging.getLogger(LOGGER_NAME)
+indent = 4
+
+row_types = {
+    'category': 'Category',
+    'section': 'Subcategory',
+    'item': 'Account',
+    'total': 'Total',
+    'entity': 'Entity',
+    'group': 'Group',
+    'inflow': 'Flow',
+    'outflow': 'Flow',
+    'loan': 'Flow',
+    # other weird cases
+    'subcategory': 'Subcategory',
+    'flow': 'Flow'
+}
+
+periods = {
+    'yearly': 'Yearly',
+    'quarterly': 'Quarterly',
+    'monthly': 'Monthly',
+}
 
 
 class CSVService:
 
     def get_report(self, json_data: dict):
         io = StringIO()
-        rows = flatten_data(json_data)
-        writer = csv.writer(io)
+        rows = build_report(json_data)
+        writer = csv.writer(io, quoting=csv.QUOTE_NONNUMERIC)
         writer.writerows(rows)
         return io.getvalue()
 
 
-def flatten_data(data):
+def build_report(data: dict):
     report_data = data.get('report').get('data')
-    headers = build_headers(data)
-    rows = [headers]
+    csv_rows = []
+    meta = build_meta(data)
+    header = build_header(data)
+    csv_rows.extend(meta)
+    csv_rows.extend(header)
     for row in report_data:
-        flatten_row(row, None, rows)
-    return rows
+        flatten_row(row, '', csv_rows)
+    return csv_rows
 
 
-def build_headers(data):
+def build_meta(data: dict):
+    raw_date = data.get('report').get('date')
+    date_formatted = datetime.fromisoformat(raw_date)
+    period = data.get('report').get('period')
+    project = data.get('report').get('name')
+    report_name = data.get('report').get('reportName')
+    data_labels = data.get('report').get('dataLabels')
+    meta = [
+        [''],
+        ['Project Name', project],
+        ['Report', report_name],
+        ['Period', f"{periods.get(period, 'Monthly')} ({data_labels[0]} — {data_labels[-1]})"],
+        ['Generated on', date_formatted.strftime('%B %d, %Y %I:%M:%S %p')],
+        ['']
+    ]
+    return meta
+
+
+def build_header(data):
     data_labels = data.get('report').get('dataLabels')
     headers = [
         'Category',
-        'Account'
+        'Account',
+        'Type'
     ]
     for label in data_labels:
         headers.append(label)
-    return headers
+    return [headers]
 
 
-def flatten_row(row: dict, category: str, rows: list):
+def flatten_row(row: dict, category: str, csv_rows: list, depth: int = 0):
     category = category or row.get('title')
     title = row.get('title') or row.get('name')
+    row_type = row.get('type')
     total = row.get('total')
     total_label = row.get('totalLabel')
     items = row.get('flows') or row.get('items')
-    totals_in_header = total and not total_label and total
+    totals_in_header = total and not total_label and row_type not in ['category', 'subcategory']
     totals_in_footer = total and not totals_in_header
     # add totals header
-    if totals_in_header:
-        add_row(category, title, total, rows)
+    if title:
+        add_row(category, title, row_type, total if totals_in_header else ['']*len(total), depth, csv_rows)
     # add items or flows
     if items:
         for item in items:
-            flatten_row(item, category, rows)
+            flatten_row(item, category, csv_rows, depth + 1)
     # add totals footer
-    if totals_in_footer:
-        add_row(category, total_label, total, rows)
+    if total_label:
+        add_row(category, total_label, 'total', total if totals_in_footer else ['']*len(total), depth, csv_rows)
 
 
-def add_row(category: str, title: str, values: list, rows: list):
-    row = [category, title]
+def add_row(category: str, title: str, row_type: str, values: list, depth: int, csv_rows: list):
+    row = [category, (' ' * (indent*depth)) + title, row_types.get(row_type, row_type.capitalize())]
     row.extend(values)
-    rows.append(row)
+    csv_rows.append(row)
