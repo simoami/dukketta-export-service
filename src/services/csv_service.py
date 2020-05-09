@@ -72,8 +72,8 @@ def build_meta(data: dict):
 def build_header(data):
     data_labels = data.get('report').get('dataLabels')
     headers = [
-        'Category',
         'Account',
+        'Category',
         'Type'
     ]
     for label in data_labels:
@@ -103,6 +103,6 @@ def flatten_row(row: dict, category: str, csv_rows: list, depth: int = 0):
 
 
 def add_row(category: str, title: str, row_type: str, values: list, depth: int, csv_rows: list):
-    row = [category, (' ' * (indent*depth)) + title, row_types.get(row_type, row_type.capitalize())]
+    row = [(' ' * (indent*depth)) + title, category, row_types.get(row_type, row_type.capitalize())]
     row.extend(values)
     csv_rows.append(row)
