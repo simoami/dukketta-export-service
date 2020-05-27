@@ -33,6 +33,8 @@ def save_json_to_file(report_type, json_data):
 
 
 def clean_string(input_string):
+    if input_string is None:
+        return input_string
     new_str = input_string.replace(u"\u2018", "'").replace(u"\u2019", "'")
     new_str = new_str.replace('\t', ' ').replace('\n', '')
     return new_str
@@ -87,7 +89,7 @@ def project_report_request(token, report_type, project_id, resolution_period):
     global api_url_base
 
     request_headers = {'Authorization': 'Bearer {0}'.format(token)}
-    api_url = '{0}reports/{1}/project/{2}?period={3}&scope={4}&minYears={5}'.format(api_url_base, report_type, project_id,
+    api_url = '{0}reports/{1}/project/{2}/data?period={3}&scope={4}&minYears={5}'.format(api_url_base, report_type, project_id,
                                                                                     resolution_period, '', 0)
 
     response = requests.get(api_url, headers=request_headers)
@@ -109,7 +111,7 @@ def get_project(project_json):
 
     project = {
         "projectId": the_project['id'],
-        "accountId": the_project['accountId'],
+        "organizationId": the_project['organizationId'],
         "name": the_project['name'],
         "description": the_project['description'],
         "startPeriod": the_project['startPeriod'],
