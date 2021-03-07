@@ -89,7 +89,7 @@ def project_report_request(token, report_type, project_id, resolution_period):
     global api_url_base
 
     request_headers = {'Authorization': 'Bearer {0}'.format(token)}
-    api_url = '{0}reports/{1}/project/{2}/data?period={3}&scope={4}&minYears={5}'.format(api_url_base, report_type, project_id,
+    api_url = '{0}reports/{1}/project/{2}/json?period={3}&scope={4}&minYears={5}'.format(api_url_base, report_type, project_id,
                                                                                     resolution_period, '', 0)
 
     response = requests.get(api_url, headers=request_headers)
