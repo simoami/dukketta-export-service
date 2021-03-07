@@ -108,7 +108,6 @@ def get_project(project_json):
 
     tree = objectpath.Tree(project_json)
     the_project = tree.execute('$.project')
-
     project = {
         "projectId": the_project['id'],
         "organizationId": the_project['organizationId'],

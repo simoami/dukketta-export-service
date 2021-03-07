@@ -29,6 +29,12 @@ paths:
           in: query
           name: download
           description: sends response as a file download
+        - schema:
+            type: boolean
+            default: true
+          in: query
+          name: include_meta
+          description: includes metadata as header above the report table
       requestBody:
         content:
           application/json:
@@ -87,6 +93,12 @@ paths:
           in: query
           name: download
           description: sends response as a file download
+        - schema:
+            type: boolean
+            default: true
+          in: query
+          name: include_meta
+          description: includes metadata as header above the report table
       requestBody:
         content:
           application/json:
@@ -145,6 +157,12 @@ paths:
           in: query
           name: download
           description: sends response as a file download
+        - schema:
+            type: boolean
+            default: true
+          in: query
+          name: include_meta
+          description: includes metadata as header above the report table
       requestBody:
         content:
           application/json:
