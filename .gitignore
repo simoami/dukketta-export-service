@@ -8,6 +8,7 @@ __pycache__/
 
 # Distribution / packaging
 .Python
+.virtualenv
 env/
 build/
 develop-eggs/
@@ -106,3 +107,4 @@ flake8Report.txt
 pylintReport.txt
 db.sqlite3
 _build
+scripts/out

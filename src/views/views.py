@@ -12,21 +12,21 @@ def get():
     return jsonify({})
 
 
-def post_pl_export(body, download: bool):
+def post_pl_export(body, download: bool, include_meta: bool):
     filename = f'report-pl-project.csv'
-    data = csv_service.get_report(body)
+    data = csv_service.get_report(body, include_meta)
     return get_output(filename, data, download)
 
 
-def post_cf_export(body, download: bool):
+def post_cf_export(body, download: bool, include_meta: bool):
     filename = f'report-cf-project.csv'
-    data = csv_service.get_report(body)
+    data = csv_service.get_report(body, include_meta)
     return get_output(filename, data, download)
 
 
-def post_bs_export(body, download: bool):
+def post_bs_export(body, download: bool, include_meta: bool):
     filename = f'report-bs-project.csv'
-    data = csv_service.get_report(body)
+    data = csv_service.get_report(body, include_meta)
     return get_output(filename, data, download)
 
 

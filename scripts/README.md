@@ -41,3 +41,9 @@ The goal of this project is:
     source .virtualenv/bin/activate
     pip install -r requirements.txt
     ```
+
+## Sample Command
+
+```
+python3 export_report.py --client dukketta --project_id <project-id> --xls --token <api-token>
+````

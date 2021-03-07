@@ -31,20 +31,21 @@ periods = {
 
 class CSVService:
 
-    def get_report(self, json_data: dict):
+    def get_report(self, json_data: dict, include_meta: bool):
         io = StringIO()
-        rows = build_report(json_data)
+        rows = build_report(json_data, include_meta)
         writer = csv.writer(io, quoting=csv.QUOTE_NONNUMERIC)
         writer.writerows(rows)
         return io.getvalue()
 
 
-def build_report(data: dict):
+def build_report(data: dict, include_meta: bool = True):
     report_data = data.get('report').get('data')
     csv_rows = []
-    meta = build_meta(data)
     header = build_header(data)
-    csv_rows.extend(meta)
+    if include_meta:
+        meta = build_meta(data)
+        csv_rows.extend(meta)
     csv_rows.extend(header)
     for row in report_data:
         flatten_row(row, '', csv_rows)
