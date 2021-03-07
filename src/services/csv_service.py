@@ -22,6 +22,14 @@ row_types = {
     'flow': 'Flow'
 }
 
+flow_types = {
+    'inflow': 'Income',
+    'outflow': 'Expense',
+    'loan': 'Loan',
+}
+
+types_with_id = ['entity', 'group', 'inflow', 'outflow', 'loan']
+
 periods = {
     'yearly': 'Yearly',
     'quarterly': 'Quarterly',
@@ -75,7 +83,9 @@ def build_header(data):
     headers = [
         'Account',
         'Category',
-        'Type'
+        'Type',
+        'ID',
+        'Flow Type'
     ]
     for label in data_labels:
         headers.append(label)
@@ -86,6 +96,8 @@ def flatten_row(row: dict, category: str, csv_rows: list, depth: int = 0):
     category = category or row.get('title')
     title = row.get('title') or row.get('name')
     row_type = row.get('type')
+    flow_type = row_type if row.get('groupId') else ''
+    id = row.get('id') if row_type in types_with_id else ''
     total = row.get('total')
     total_label = row.get('totalLabel')
     items = row.get('flows') or row.get('items')
@@ -93,17 +105,17 @@ def flatten_row(row: dict, category: str, csv_rows: list, depth: int = 0):
     totals_in_footer = total and not totals_in_header
     # add totals header
     if title:
-        add_row(category, title, row_type, total if totals_in_header else ['']*len(total), depth, csv_rows)
+        add_row(id, category, title, row_type, flow_type, total if totals_in_header else ['']*len(total), depth, csv_rows)
     # add items or flows
     if items:
         for item in items:
             flatten_row(item, category, csv_rows, depth + 1)
     # add totals footer
     if total_label:
-        add_row(category, total_label, 'total', total if totals_in_footer else ['']*len(total), depth, csv_rows)
+        add_row('', category, total_label, 'total', '', total if totals_in_footer else ['']*len(total), depth, csv_rows)
 
 
-def add_row(category: str, title: str, row_type: str, values: list, depth: int, csv_rows: list):
-    row = [(' ' * (indent*depth)) + title, category, row_types.get(row_type, row_type.capitalize())]
+def add_row(id: str, category: str, title: str, row_type: str, flow_type: str, values: list, depth: int, csv_rows: list):
+    row = [(' ' * (indent*depth)) + title, category, row_types.get(row_type, row_type.capitalize()), id, flow_types.get(flow_type, flow_type.capitalize())]
     row.extend(values)
     csv_rows.append(row)
