@@ -7,7 +7,7 @@ jobs:
       - checkout
       - run: |
           sudo chown -R circleci:circleci /usr/local/bin
-          sudo chown -R circleci:circleci /usr/local/lib/python3.7/site-packages
+          sudo chown -R circleci:circleci /usr/local/lib/python3.9/site-packages
       # Download and cache dependencies
       - restore_cache:
           keys:
