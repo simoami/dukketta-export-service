@@ -18,7 +18,7 @@ RUN mkdir $APP_HOME
 
 WORKDIR $APP_HOME
 COPY Pipfile* /tmp/
-RUN cd /tmp && pipenv lock --requirements > requirements.txt
+RUN cd /tmp && pipenv requirements > requirements.txt
 RUN pip install -r /tmp/requirements.txt
 ADD . $APP_HOME
 
