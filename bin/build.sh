@@ -8,7 +8,6 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 function build {
   (
     APP_NAME=$1
-    REPO_NAME=$ORG_NAME/$APP_NAME
     IMAGE_NAME=$ORG_NAME/$APP_NAME:$BRANCH
     REGISTRY_IMAGE_NAME=$REGISTRY_URL/$APP_NAME
     docker build \
