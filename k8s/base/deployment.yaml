@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __APPNAME__
+  labels:
+    app: __APPNAME__
+spec:
+  selector:
+    matchLabels:
+      app: __APPNAME__
+  revisionHistoryLimit: 1
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: __APPNAME__
+        env: production
+        tier: backend
+    spec:
+      containers:
+        - name: __APPNAME__
+          image: __DOCKER_IMAGE__
+          envFrom:
+            - configMapRef:
+                name: service-config
+          env:
+          # - name: PORT
+          #   value: "80"
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 8080
+            initialDelaySeconds: 10
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 200m
+              memory: 300Mi
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: __APPNAME__
+  labels:
+    app: __APPNAME__
+spec:
+  type: ClusterIP
+  selector:
+    app: __APPNAME__
+    tier: backend
+  ports:
+    - name: http
+      port: 8080
