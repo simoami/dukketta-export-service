@@ -1,86 +1,46 @@
-# export-service
-Export microservice to handle conversion of raw report inputs into exportable formats such as CSV, PDF and Excel.
-This microservice stack is build on top of PyMS with internally uses Flask, connexion and Opentracing.
-It also features the following:
-- Externalized configuration
-- Logging
-- Health check
-- Metrics
-- Distributed tracing
+# Dukketta Export Service
 
+Report export service for Dukketta.
 
-## Installation
+Dukketta is a financial forecasting SaaS. Users build a project for a company, model revenue, costs, financing and cash flows, and get P&L, balance sheet and cash-flow statements by month, quarter and year, with Excel export. Each customer organization is a tenant with its own members, roles and subdomain.
 
-### Install with virtualenv
-```bash
-virtualenv --python=python[3.6|3.7|3.8] env
-source env/bin/activate
+This service converts report data into Excel workbooks. `scripts/` has a CLI for bulk exports.
+
+Stack: Python 3.9, Flask with connexion (PyMS scaffold), OpenAPI, health checks, metrics and tracing.
+
+## Run locally
+
+```
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### Install with pipenv
-```bash
-pip install pipenv
-pipenv install
-```
-
-#### Advantages over plain pip and requirements.txt
-[Pipenv](https://pipenv.readthedocs.io/en/latest/) generates two files: a `Pipfile`and a `Pipfile.lock`.
-* `Pipfile`: Is a high level declaration of the dependencies of your project. It can contain "dev" dependencies (usually test related stuff) and "standard" dependencies which are the ones you'll need for your project to function
-* `Pipfile.lock`: Is the "list" of all the dependencies your Pipfile has installed, along with their version and their hashes. This prevents two things: Conflicts between dependencies and installing a malicious module.
-
-For a more in-depth explanation please refer to  the [official documentation](https://pipenv.readthedocs.io/en/latest/).
-
-## Run the server
-```bash
 python manage.py runserver
 ```
 
+The service listens on `PORT` (default 8080); the API is at http://127.0.0.1:8080/api/ and Swagger UI at http://127.0.0.1:8080/api/doc/. Settings are in `config.yml`. With Docker:
 
-## Check the result
-
-Your default endpoints will be in this url:
-```bash
-http://127.0.0.1:8080/api/
+```
+docker build -t export-service . && docker run -p 8080:8080 export-service
 ```
 
-This URL is set in your `config.yml`:
+Tests: `pip install -r requirements-tests.txt`, then `tox` or `pytest`.
 
-```yaml
-pyms:
-  config:
-    DEBUG: false
-    TESTING: false
-    APP_NAME: export-service
-    APPLICATION_ROOT : /api
+## Repositories
+
+| Repo | Role |
+| --- | --- |
+| [dukketta-ui](https://github.com/simoami/dukketta-ui) | React front end: projects, model editors, report views |
+| [dukketta-data-service](https://github.com/simoami/dukketta-data-service) | Core API (Node, TypeScript, Fastify, Postgres): tenants, auth, projects, statements |
+| [dukketta-reporting-service](https://github.com/simoami/dukketta-reporting-service) | Python calculation engine that turns models into financial statements |
+| [dukketta-export-service](https://github.com/simoami/dukketta-export-service) | Python service that exports reports to Excel |
+| [dukketta-api-server](https://github.com/simoami/dukketta-api-server) | First-generation API (LoopBack, MongoDB), replaced by data-service |
+| [dukketta-api-testing](https://github.com/simoami/dukketta-api-testing) | Postman/Newman API test suites for the calculation engine |
+
+```
+browser -> dukketta-ui -> data-service (Postgres, Redis) -> reporting-service
+                                                         -> export-service
 ```
 
-You can acceded to a [swagger ui](https://swagger.io/tools/swagger-ui/) in the next url:
-```bash
-http://127.0.0.1:8080/api/doc/
-```
+## License
 
-This PATH is set in your `config.yml`:
-
-```yaml
-pyms:
-  services:
-    swagger:
-      path: openapi
-      file: api.spec.yaml
-      url: /doc
-```
-
-Service scaffolding uses py-ms:
-https://microservices-scaffold.readthedocs.io/en/latest/
-Internal docs:
-
-
-# Docker
-You can dockerize this microservice wit this steps:
-* Create and push the image
-
-    docker build -t export-service -f Dockerfile .
-* Run the image:
-
-    docker run -d -p 8080:8080 export-service
+MIT. See [LICENSE](LICENSE).
